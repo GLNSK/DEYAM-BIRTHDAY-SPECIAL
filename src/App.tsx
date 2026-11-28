@@ -121,7 +121,10 @@ export default function App() {
   const toggleMusic = async () => {
     const audio = audioRef.current
 
-    if (!audio) return
+    if (!audio) {
+      window.alert('Audio element was not found.')
+      return
+    }
 
     if (music) {
       audio.pause()
@@ -131,15 +134,26 @@ export default function App() {
 
     try {
       audio.volume = 0.45
+
+      console.log('Trying to play:', audio.currentSrc)
+      console.log('Audio ready state:', audio.readyState)
+
       await audio.play()
+
       setMusic(true)
+      console.log('Birthday music started successfully!')
     } catch (error) {
       console.error('Music playback failed:', error)
+      console.error('Audio URL:', audio.currentSrc)
+      console.error('Network state:', audio.networkState)
+      console.error('Ready state:', audio.readyState)
 
       setMusic(false)
 
       window.alert(
-        'Unable to play music. Please check that birthday-music.mp3 is inside public/audio/.'
+        `Music playback failed.\n\nError: ${
+          error instanceof Error ? error.message : String(error)
+        }\n\nAudio URL: ${audio.currentSrc}`
       )
     }
   }
@@ -189,7 +203,7 @@ export default function App() {
       {/* Background music */}
       <audio
         ref={audioRef}
-        src="/audio/birthday-music.mp3"
+        src={`${import.meta.env.BASE_URL}audio/birthday-music.mp3`}
         loop
         preload="auto"
       />
@@ -720,7 +734,7 @@ export default function App() {
             <div className="final-card">
               <div className="final-photo">
                 <img
-                  src="/images/final-photo.jpeg"
+                  src={`${import.meta.env.BASE_URL}images/final-photo.jpeg`}
                   alt="MY DEAR DEYAM, FOREVER MY CHEERLEADER"
                 />
               </div>
